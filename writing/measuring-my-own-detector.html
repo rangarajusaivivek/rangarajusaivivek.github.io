@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I measured my own anomaly detector. It was catching 2 of every 30 attacks. — Sai Vivek Rangaraju</title>
+<meta name="description" content="I measured my own VPN anomaly detector properly and found it catching 2 of every 30 attacks. Three threshold bugs, one root cause, and the fix.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#050a0f; --bg-card:#0b1420; --border:#1a2e45; --border-hi:#1e4d7a;
+  --text:#e2eaf4; --muted:#5a7a9a; --accent:#00d4ff; --accent-dim:#003d5c;
+  --mono:'JetBrains Mono', monospace; --sans:'Inter', sans-serif;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:var(--sans); background:var(--bg); color:var(--text); line-height:1.75; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { opacity:.75; }
+nav { position:sticky; top:0; z-index:10; display:flex; justify-content:space-between; align-items:center;
+  padding:1rem 2.5rem; background:rgba(5,10,15,.9); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); }
+.nav-logo { font-family:var(--mono); font-size:.85rem; color:var(--accent); letter-spacing:.04em; }
+.nav-back { font-family:var(--mono); font-size:.75rem; color:var(--muted); }
+article { max-width:720px; margin:0 auto; padding:4rem 1.5rem 6rem; }
+.kicker { font-family:var(--mono); font-size:.72rem; color:var(--accent); letter-spacing:.12em; text-transform:uppercase; margin-bottom:1rem; }
+h1 { font-size:clamp(1.7rem,4vw,2.4rem); line-height:1.25; font-weight:700; margin-bottom:1rem; }
+.byline { font-family:var(--mono); font-size:.75rem; color:var(--muted); margin-bottom:3rem; padding-bottom:1.5rem; border-bottom:1px solid var(--border); }
+article h2 { font-size:1.3rem; font-weight:600; margin:2.75rem 0 1rem; color:var(--text); }
+article p { margin-bottom:1.15rem; color:#c5d3e2; }
+article strong { color:var(--text); }
+article code { font-family:var(--mono); font-size:.85em; background:var(--bg-card); border:1px solid var(--border); border-radius:3px; padding:.05rem .35rem; }
+article pre { background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:4px; padding:1rem 1.25rem; overflow-x:auto; margin:0 0 1.4rem; }
+article pre code { background:none; border:none; padding:0; font-size:.82rem; }
+.table-wrap { overflow-x:auto; margin:0 0 1.5rem; }
+table { width:100%; border-collapse:collapse; font-size:.88rem; }
+th,td { text-align:left; padding:.5rem .75rem; border-bottom:1px solid var(--border); }
+th { font-family:var(--mono); font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; font-weight:500; }
+td { font-variant-numeric:tabular-nums; color:#c5d3e2; }
+footer { text-align:center; font-family:var(--mono); font-size:.72rem; color:var(--muted); padding:2rem; border-top:1px solid var(--border); }
+@media (max-width:600px) { nav { padding:1rem 1.25rem; } article { padding-top:2.5rem; } }
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="../">&gt; rangarajusaivivek</a>
+  <a class="nav-back" href="../#projects">← back to projects</a>
+</nav>
+<article>
+  <div class="kicker">Write-up · Detection engineering</div>
+  <h1>I measured my own anomaly detector. It was catching 2 of every 30 attacks.</h1>
+  <div class="byline">Sai Vivek Rangaraju · December 2026</div>
+<p>I built a VPN anomaly detector earlier this year: Isolation Forest for the global
+view, a per-user z-score so each account is judged against its own habits rather
+than a fixed threshold, and a small rule layer for the patterns you can just
+write down. It shipped four detection rules and exported alerts in JSON and CEF.
+On paper it worked. The README quoted a precision figure and I left it there.</p>
+<p>In November I went back and actually measured it. Not the precision number I had
+already written down — all of it, including the number I had never computed.</p>
+<h2>The number I had not computed</h2>
+<p>Five seeds, 1,000 synthetic sessions each, a 70/30 split, around 30 injected
+anomalies per test set, scored at the alert threshold the detector shipped with:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Precision</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td><strong>Recall</strong></td>
+<td><strong>0.088</strong></td>
+</tr>
+<tr>
+<td>F1</td>
+<td>0.159</td>
+</tr>
+<tr>
+<td>False-positive rate</td>
+<td>0.0000</td>
+</tr>
+<tr>
+<td>Average precision</td>
+<td>0.556</td>
+</tr>
+</tbody>
+</table></div>
+<p>Precision 1.000 looks like a result. It is not. On the reference dataset the
+detector flagged two sessions out of thirty attacks and got both right; across
+the five seeds it caught 13 of 152. Of course precision was perfect — it barely
+fired. Every alert it raised was correct because it only raised the most obvious
+ones in the set.</p>
+<p>Recall was the number that mattered and it was the number I had never looked at.
+That is the whole lesson of this post, and I would rather write it down than have
+an interviewer find it.</p>
+<h2>Why: the rules could not reach the threshold</h2>
+<p>The score was a fixed weighted sum:</p>
+<pre><code>risk = 0.50 * isolation_forest + 0.30 * duration_zscore + 0.20 * rule_boost
+</code></pre>
+<p><code>rule_boost</code> was itself a sum of four rule hits, with a maximum possible value of
+0.70. After its 0.20 weight, the entire rule layer could contribute at most
+<strong>0.14</strong> to a session's risk score. The alert threshold was <strong>0.65</strong>.</p>
+<p>So a session could trip an explicit detection rule — off-hours login, scripted
+reconnect burst — and still score nowhere near an alert. One rule firing alone
+contributed between 0.02 and 0.05. The rules were decorative. They existed, they
+were correct, and they were arithmetically incapable of raising an alarm.</p>
+<p>The per-class breakdown made it plain. At the shipped threshold, over five seeds:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Attack class</th>
+<th>Caught</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Long duration</td>
+<td>13/33 (39%)</td>
+</tr>
+<tr>
+<td>Off hours</td>
+<td>0/34 (0%)</td>
+</tr>
+<tr>
+<td>Rapid disconnect</td>
+<td>0/45 (0%)</td>
+</tr>
+<tr>
+<td>High frequency</td>
+<td>0/40 (0%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three of the four classes the detector advertised never raised a single alert.
+The long-duration hits came from Isolation Forest and the z-score, not the rule.</p>
+<h2>Fixing the score</h2>
+<p>A rule is a statement that <em>this pattern, on its own, is worth looking at</em>. Then
+it should not be averaged against a model that disagrees. So rules became
+first-class detections with their own calibrated confidence, and the final score
+takes the strongest signal rather than a blend:</p>
+<pre><code>risk = max(behavioural_blend, best_rule_confidence)
+</code></pre>
+<p>The unsupervised blend still handles sessions no rule describes. A rule hit now
+alerts regardless of what Isolation Forest thinks, which is how a rule is
+supposed to behave.</p>
+<p>Same seeds, same data, same threshold:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>v1</th>
+<th>v2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Precision</td>
+<td>1.000</td>
+<td>0.830</td>
+</tr>
+<tr>
+<td>Recall</td>
+<td>0.088</td>
+<td><strong>0.664</strong></td>
+</tr>
+<tr>
+<td>F1</td>
+<td>0.159</td>
+<td><strong>0.725</strong></td>
+</tr>
+<tr>
+<td>False-positive rate</td>
+<td>0.0000</td>
+<td>0.0192</td>
+</tr>
+<tr>
+<td>Average precision</td>
+<td>0.556</td>
+<td><strong>0.815</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Recall improved roughly sevenfold. It was not free: precision fell to 0.83 and
+the false-positive rate rose to 1.9%. I come back to where those false positives
+come from below, because it is its own small lesson.</p>
+<p>But high frequency still caught almost nothing — 1 of 40 — and that turned out
+to be a different bug entirely.</p>
+<h2>The data did not contain the attack</h2>
+<p>The high-frequency rule fires above 10 sessions per user per day. I checked what
+the generator actually produced. On the reference dataset, the labelled
+high-frequency sessions peaked at <strong>8</strong> sessions per day, median 3. Across the
+entire dataset the maximum was <strong>9</strong>, and across five more seeds it never went
+above 11.</p>
+<p>The threshold sat above almost everything the data could produce. Worse, the
+generator was not generating the attack its own labels named. It set a short
+duration on a single session and called it a scripted burst. One short session
+is not a burst. It is indistinguishable from someone checking their email.</p>
+<p>So I rewrote the generator to emit real bursts: one scripted-attack event becomes
+12 to 20 short sessions for the same user on the same calendar day. Measured:
+high-frequency sessions now run at a median of 15 to 26 sessions per day
+depending on the seed, every one of them above the threshold, against a normal
+median of <strong>4</strong>.</p>
+<p>While I was there I found a third instance of the same mistake. Rapid-disconnect
+sessions are drawn uniformly from 5 to 45 seconds. The rule fires below 30. About
+a third of labelled rapid-disconnect sessions — 9 of 23 on the reference dataset
+— were 30 to 45 seconds and could not trip their own rule. That is why the class
+still sits around 68% recall.</p>
+<p>Three defects, one root cause: <strong>thresholds written without checking the data
+they would run against.</strong></p>
+<h2>On data that contains all four attacks</h2>
+<p>Re-running both detectors against the fixed generator, five seeds, same threshold:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>v1</th>
+<th>v2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Precision</td>
+<td>1.000</td>
+<td>0.832</td>
+</tr>
+<tr>
+<td>Recall</td>
+<td>0.100</td>
+<td><strong>0.926</strong></td>
+</tr>
+<tr>
+<td>F1</td>
+<td>0.181</td>
+<td><strong>0.866</strong></td>
+</tr>
+<tr>
+<td>False-positive rate</td>
+<td>0.0000</td>
+<td>0.0183</td>
+</tr>
+<tr>
+<td>Average precision</td>
+<td>0.734</td>
+<td><strong>0.950</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Attack class</th>
+<th>v1</th>
+<th>v2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Long duration</td>
+<td>14/28 (50%)</td>
+<td>28/28 (100%)</td>
+</tr>
+<tr>
+<td>Off hours</td>
+<td>0/26 (0%)</td>
+<td>26/26 (100%)</td>
+</tr>
+<tr>
+<td>Rapid disconnect</td>
+<td>0/34 (0%)</td>
+<td>23/34 (68%)</td>
+</tr>
+<tr>
+<td>High frequency</td>
+<td>0/68 (0%)</td>
+<td>68/68 (100%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Note what fixing the data alone did for v1: recall went from 0.088 to 0.100. It
+barely moved. The scoring defect was the dominant problem; the broken generator
+had been hiding how bad it was by never testing three of the four rules.</p>
+<p>v2 pays a real price — a 1.8% false-positive rate where v1 had none — and that
+is the correct trade. A detector with no false positives and 9% recall is not a
+cautious detector. It is an off switch with a dashboard.</p>
+<p>The false positives are worth a look. 22 of v2's 25 across the five seeds are
+ordinary sessions belonging to a user on the same day that user was bursting.
+The high-frequency rule counts sessions per account per day, so once an account
+crosses ten, every session it had that day crosses with it. Scored per session,
+those are false positives. Scored per account-day, which is how an analyst would
+actually triage a burst, they are part of the true alert. The metric depends on
+what unit you think you are alerting on, and I had not decided that up front
+either.</p>
+<h2>Honest limitations</h2>
+<p>This is synthetic data from my own generator, about 300 test sessions per seed.
+It shows the scoring is now sound and the rules are reachable. It says nothing
+about real VPN traffic, where the base rates, the noise, and the definition of
+"normal" are all harder. Rapid disconnect is still around 68% because its rule
+and its data disagree about what "rapid" means, and I have left that visible
+rather than tuning the threshold until the number looked better.</p>
+<h2>What I would tell myself six months ago</h2>
+<p>Compute recall before you write the README. A precision figure on its own is not
+a result, it is half of one, and the missing half is usually the half that
+matters.</p>
+<p>Then check that every threshold you write is reachable in the data you are
+testing against. All three bugs here were the same bug: a number chosen in the
+abstract, never compared to the distribution it had to fire on.</p>
+<p>And seed your benchmark for real. My first pass at these tables averaged "five
+seeds" that were the same dataset five times, because the seed never reached the
+generator. The numbers above are from five different datasets.</p>
+<p>Code: <a href="https://github.com/rangarajusaivivek/VPN-Anomaly-Detector">github.com/rangarajusaivivek/VPN-Anomaly-Detector</a> — v1 is still in the
+repository next to v2, and <code>python benchmark.py</code> reproduces every table above.</p>
+</article>
+<footer><a href="../">rangarajusaivivek.github.io</a></footer>
+</body>
+</html>
