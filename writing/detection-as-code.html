@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A rule that converts is not a rule that works — Sai Vivek Rangaraju</title>
+<meta name="description" content="Six of my seven deliberately broken Sigma rules still converted cleanly. Why detection rules need boundary tests in CI, not just validation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#050a0f; --bg-card:#0b1420; --border:#1a2e45; --border-hi:#1e4d7a;
+  --text:#e2eaf4; --muted:#5a7a9a; --accent:#00d4ff; --accent-dim:#003d5c;
+  --mono:'JetBrains Mono', monospace; --sans:'Inter', sans-serif;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:var(--sans); background:var(--bg); color:var(--text); line-height:1.75; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { opacity:.75; }
+nav { position:sticky; top:0; z-index:10; display:flex; justify-content:space-between; align-items:center;
+  padding:1rem 2.5rem; background:rgba(5,10,15,.9); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); }
+.nav-logo { font-family:var(--mono); font-size:.85rem; color:var(--accent); letter-spacing:.04em; }
+.nav-back { font-family:var(--mono); font-size:.75rem; color:var(--muted); }
+article { max-width:720px; margin:0 auto; padding:4rem 1.5rem 6rem; }
+.kicker { font-family:var(--mono); font-size:.72rem; color:var(--accent); letter-spacing:.12em; text-transform:uppercase; margin-bottom:1rem; }
+h1 { font-size:clamp(1.7rem,4vw,2.4rem); line-height:1.25; font-weight:700; margin-bottom:1rem; }
+.byline { font-family:var(--mono); font-size:.75rem; color:var(--muted); margin-bottom:3rem; padding-bottom:1.5rem; border-bottom:1px solid var(--border); }
+article h2 { font-size:1.3rem; font-weight:600; margin:2.75rem 0 1rem; color:var(--text); }
+article p { margin-bottom:1.15rem; color:#c5d3e2; }
+article strong { color:var(--text); }
+article code { font-family:var(--mono); font-size:.85em; background:var(--bg-card); border:1px solid var(--border); border-radius:3px; padding:.05rem .35rem; }
+article pre { background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:4px; padding:1rem 1.25rem; overflow-x:auto; margin:0 0 1.4rem; }
+article pre code { background:none; border:none; padding:0; font-size:.82rem; }
+.table-wrap { overflow-x:auto; margin:0 0 1.5rem; }
+table { width:100%; border-collapse:collapse; font-size:.88rem; }
+th,td { text-align:left; padding:.5rem .75rem; border-bottom:1px solid var(--border); }
+th { font-family:var(--mono); font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; font-weight:500; }
+td { font-variant-numeric:tabular-nums; color:#c5d3e2; }
+footer { text-align:center; font-family:var(--mono); font-size:.72rem; color:var(--muted); padding:2rem; border-top:1px solid var(--border); }
+@media (max-width:600px) { nav { padding:1rem 1.25rem; } article { padding-top:2.5rem; } }
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="../">&gt; rangarajusaivivek</a>
+  <a class="nav-back" href="../#projects">← back to projects</a>
+</nav>
+<article>
+  <div class="kicker">Write-up · Detection engineering</div>
+  <h1>A rule that converts is not a rule that works</h1>
+  <div class="byline">Sai Vivek Rangaraju · December 2026</div>
+<p>In <a href="measuring-my-own-detector.html">my last post</a> I measured my own VPN anomaly detector and found it catching 2
+of every 30 attacks. The cause was not the model. It was four detection rules
+that looked correct, read correctly, and could not do their job: the scoring
+capped the entire rule layer at 0.14 against an alert threshold of 0.65, and one
+rule tested for more than ten sessions a day against data that almost never got
+there.</p>
+<p>Nothing failed. No error, no warning, no red build. The rules sat in the
+repository for months being wrong quietly.</p>
+<p>So the follow-up question was not "how do I fix these four rules". I had already
+done that. It was: how would I have known? And how do I know next time?</p>
+<p>This post is about the small repository I built to answer that. It is called
+<code>detection-as-code</code>, and it is four Sigma rules, two scripts and a CI workflow.</p>
+<h2>Rules as the source of truth</h2>
+<p>The idea behind detection-as-code is simple. Detection logic lives in version
+control as structured, vendor-neutral rules, and a pipeline proves on every
+change that they still parse, still convert to whatever your SIEM speaks, and
+still match what they are supposed to match.</p>
+<p>I wrote the four VPN detections as Sigma rules:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Fires on</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vpn_offhours_session</code></td>
+<td>Session established 00:00–03:59</td>
+<td>medium</td>
+</tr>
+<tr>
+<td><code>vpn_rapid_disconnect</code></td>
+<td>Session shorter than 30 seconds</td>
+<td>medium</td>
+</tr>
+<tr>
+<td><code>vpn_long_session_exfil</code></td>
+<td>Over 8 hours <strong>and</strong> over 500 MB outbound</td>
+<td>high</td>
+</tr>
+<tr>
+<td><code>vpn_session_burst</code></td>
+<td>More than 10 session starts for one account in a day</td>
+<td>high</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each one carries its MITRE ATT&amp;CK tags (T1078, T1110, T1048, T1110.001), its
+known false positives, and a description of why it exists. None of that is
+decoration. When a rule fires at 2am, the person reading it needs to know what
+the author thought it meant.</p>
+<h2>Layer one: does it convert?</h2>
+<p><code>tools/validate.py</code> loads every rule with pySigma and converts it to Splunk SPL
+with the Splunk backend. If anything fails to parse or convert, the script exits
+non-zero and CI goes red. Run locally against pySigma 2.1.2 and
+pysigma-backend-splunk 3.0.1:</p>
+<pre><code>[ok]   vpn/vpn_long_session_exfil.yml
+       event_type=&quot;session_end&quot; duration_sec&gt;=28800 bytes_sent&gt;=500000000
+[ok]   vpn/vpn_offhours_session.yml
+       event_type=&quot;session_start&quot; (hour IN (0, 1, 2, 3))
+[ok]   vpn/vpn_rapid_disconnect.yml
+       event_type=&quot;session_end&quot; duration_sec&lt;30
+[ok]   vpn/vpn_session_burst.yml
+       event_type=&quot;session_start&quot;
+       | bin _time span=1d
+       | stats count as event_count by _time user
+       | search event_count &gt; 10
+
+4 rule(s) converted, 0 failed
+</code></pre>
+<p>This layer already earned its place once. My first version of the burst rule used
+the old Sigma pipe syntax, <code>selection | count() by user &gt; 10</code>. Current pySigma
+no longer accepts it, and the
+validator said so. The rule became a proper Sigma <strong>correlation</strong>: a base rule
+that matches every session start, and an <code>event_count</code> correlation over it,
+grouped by user, across a one-day window.</p>
+<h2>Layer two: does it still mean what I think it means?</h2>
+<p>Here is the uncomfortable part. Conversion tells you the rule is well-formed. It
+tells you nothing about whether the rule is right.</p>
+<p>To prove that, I broke the rules on purpose. Seven deliberate mutations, each the
+kind of one-character mistake that gets through code review:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mutation</th>
+<th>Converts?</th>
+<th>Caught by tests?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rapid disconnect: <code>lt 30</code> → <code>lte 30</code></td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Off-hours: add hour 4</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Long session: <code>gte 28800</code> → <code>gt 28800</code></td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Long session: drop the outbound-bytes condition</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Burst: threshold 10 → 12</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Burst: threshold 10 → 8</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Burst: back to the old pipe syntax</td>
+<td><strong>no</strong></td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Six of the seven broken rules converted cleanly. The validator printed
+<code>4 rule(s) converted, 0 failed</code> for every one of them. A pipeline that only
+checked conversion would have shipped all six.</p>
+<p>That is exactly the failure mode from the detector. Valid syntax, wrong
+behaviour, no signal.</p>
+<p>So the second script, <code>tools/test_rules.py</code>, evaluates each rule's detection
+logic directly against sample events in JSONL. Every event carries an <code>expect</code>
+list: the exact set of rules that should fire on it, which may be empty. The
+harness fails if a rule misses something it should catch, and it also fails if a
+rule catches something it should not. Both directions matter. A rule that starts
+over-firing is as broken as one that stops firing; it just fails in a different
+person's inbox.</p>
+<h2>The boundaries are the point</h2>
+<p>The three bugs in the detector were all at thresholds, so the test events sit on
+both sides of every one:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Off-hours at hour 3</td>
+<td>fires</td>
+</tr>
+<tr>
+<td>Off-hours at hour 4</td>
+<td>does <strong>not</strong> fire</td>
+</tr>
+<tr>
+<td>Session of 29 seconds</td>
+<td>fires</td>
+</tr>
+<tr>
+<td>Session of 30 seconds</td>
+<td>does <strong>not</strong> fire</td>
+</tr>
+<tr>
+<td>8 hours exactly, 500 MB exactly</td>
+<td>fires</td>
+</tr>
+<tr>
+<td>Long session, low outbound</td>
+<td>does <strong>not</strong> fire</td>
+</tr>
+<tr>
+<td>High outbound, short session</td>
+<td>does <strong>not</strong> fire</td>
+</tr>
+<tr>
+<td>12 sessions in a day</td>
+<td>burst fires</td>
+</tr>
+<tr>
+<td>9 sessions in a day</td>
+<td>burst does <strong>not</strong> fire</td>
+</tr>
+</tbody>
+</table></div>
+<p>Six positive events, six negative events, and one correlation check over a
+21-event burst file, where one account opens 12 sessions on one day and another
+opens 9 on the next:</p>
+<pre><code>[ok]   correlation 'VPN session burst from one account' fired for ['mallory@corp.com']
+       counts seen -&gt; alice@corp.com on 2026-02-02: 9, mallory@corp.com on 2026-02-01: 12
+
+13 check(s) run, 0 failed
+</code></pre>
+<p>Every mutation in the table above was caught. For the six logic mutations, the
+failure named the specific boundary case each one broke; the pipe-syntax rule
+was refused outright. Changing <code>lt</code> to <code>lte</code>
+failed on the 30-second session. Dropping the bytes condition failed on the long
+session with low outbound. Lowering the burst threshold to 8 made the 9-session
+account fire.</p>
+<h2>The harness refuses what it does not understand</h2>
+<p><code>test_rules.py</code> is not a Sigma engine. It implements exactly the subset these
+rules use: field equality, value lists, the <code>lt</code> and <code>gte</code> family of modifiers,
+and <code>event_count</code> correlations over a one-day window. Anything else raises an
+error rather than evaluating to false.</p>
+<p>That choice is deliberate. The worst thing a test harness can do is pass a rule
+it did not actually check. If someone adds a <code>contains</code> modifier next month, the
+build should break and force a decision, not silently report that the rule
+matched nothing and therefore passed every negative case.</p>
+<h2>What CI does</h2>
+<p>A single GitHub Actions workflow runs on every push to <code>main</code>, every pull request,
+and on demand. It installs the requirements on Python 3.12, runs the
+validator, then runs the tests. Either failing fails the build. That is the whole
+pipeline, and it is enough: a rule cannot reach <code>main</code> without converting and
+without matching exactly what its test events say it should. On GitHub, the first run of
+that workflow printed the same two summary lines as my local run and finished
+in 8 seconds.</p>
+<h2>Honest limitations</h2>
+<p>The sample events are hand-written, not captured traffic, and there are thirteen
+checks, not thousands. They test that each rule implements its stated logic at
+its stated boundaries. They do not test whether those boundaries are the right
+ones for a real network, which is a tuning question that needs real data.</p>
+<p>The burst boundary is tested at 9 and 12, not at 10 and 11. I checked: moving
+the threshold to <code>gt: 9</code> or <code>gt: 11</code> still passes all thirteen checks. Those are
+real regressions the suite cannot see yet, and an account with exactly 10 and
+one with 11 are the next fixtures I will add. Switching the operator to <code>gte</code> is
+caught, but only because the harness crashes on a key it does not expect, not
+with the clean "unsupported" error it gives elsewhere. That should be fixed too.</p>
+<p>The off-hours rule here covers 00:00 to 03:59. The original detector used a
+wider window. The narrower one is a judgement call about noise, and it is the
+kind of decision that should be revisited against real logs, not defended in
+the abstract.</p>
+<h2>What I would tell myself six months ago</h2>
+<p>A rule is code. It has inputs, it has expected outputs, and it can regress.
+Treat it that way: put it in version control, convert it in CI, and test it
+against events on both sides of every threshold you wrote.</p>
+<p>Conversion is the floor, not the test. Six of my seven broken rules passed it.</p>
+<p>Code: <a href="https://github.com/rangarajusaivivek/detection-as-code">github.com/rangarajusaivivek/detection-as-code</a> — <code>python tools/validate.py</code>
+and <code>python tools/test_rules.py</code> reproduce every output above.</p>
+</article>
+<footer><a href="../">rangarajusaivivek.github.io</a></footer>
+</body>
+</html>
