@@ -290,9 +290,11 @@ While writing this post I checked, and moving the threshold to <code>gt: 9</code
 could not see, which is the exact mistake this repository exists to catch. So I
 added an account with exactly 10 sessions in a day, which must not fire, and one
 with 11, which must. Both mutations now fail the build.</p>
-<p>Switching the operator to <code>gte</code> is caught, but only because the harness crashes
-on a key it does not expect, not with the clean "unsupported" error it gives
-elsewhere. That one is still open.</p>
+<p>The same check turned up a second gap. Switching the operator to <code>gte</code> was
+caught, but only because the harness crashed on a key it did not expect. It now
+evaluates every count operator pySigma converts, so that change fails as an
+ordinary test, with the 10-session account firing, and an operator it does not
+know raises a clear "unsupported" error instead of a bare <code>KeyError</code>.</p>
 <p>The off-hours rule here covers 00:00 to 03:59. The original detector used a
 wider window. The narrower one is a judgement call about noise, and it is the
 kind of decision that should be revisited against real logs, not defended in
