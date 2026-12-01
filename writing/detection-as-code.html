@@ -234,16 +234,25 @@ both sides of every one:</p>
 <td>burst fires</td>
 </tr>
 <tr>
+<td>11 sessions in a day</td>
+<td>burst fires</td>
+</tr>
+<tr>
+<td>10 sessions in a day</td>
+<td>burst does <strong>not</strong> fire</td>
+</tr>
+<tr>
 <td>9 sessions in a day</td>
 <td>burst does <strong>not</strong> fire</td>
 </tr>
 </tbody>
 </table></div>
 <p>Six positive events, six negative events, and one correlation check over a
-21-event burst file, where one account opens 12 sessions on one day and another
-opens 9 on the next:</p>
-<pre><code>[ok]   correlation 'VPN session burst from one account' fired for ['mallory@corp.com']
-       counts seen -&gt; alice@corp.com on 2026-02-02: 9, mallory@corp.com on 2026-02-01: 12
+42-event burst file, where four accounts open 12, 11, 10 and 9 sessions on
+separate days:</p>
+<pre><code>[ok]   correlation 'VPN session burst from one account' fired for ['mallory@corp.com', 'trent@corp.com']
+       counts seen -&gt; alice@corp.com on 2026-02-02: 9, mallory@corp.com on 2026-02-01: 12,
+                      peggy@corp.com on 2026-02-04: 10, trent@corp.com on 2026-02-03: 11
 
 13 check(s) run, 0 failed
 </code></pre>
@@ -275,12 +284,15 @@ in 8 seconds.</p>
 checks, not thousands. They test that each rule implements its stated logic at
 its stated boundaries. They do not test whether those boundaries are the right
 ones for a real network, which is a tuning question that needs real data.</p>
-<p>The burst boundary is tested at 9 and 12, not at 10 and 11. I checked: moving
-the threshold to <code>gt: 9</code> or <code>gt: 11</code> still passes all thirteen checks. Those are
-real regressions the suite cannot see yet, and an account with exactly 10 and
-one with 11 are the next fixtures I will add. Switching the operator to <code>gte</code> is
-caught, but only because the harness crashes on a key it does not expect, not
-with the clean "unsupported" error it gives elsewhere. That should be fixed too.</p>
+<p>The burst boundary was first tested at 9 and 12 sessions, not at 10 and 11.
+While writing this post I checked, and moving the threshold to <code>gt: 9</code> or
+<code>gt: 11</code> still passed all thirteen checks. Those were real regressions the suite
+could not see, which is the exact mistake this repository exists to catch. So I
+added an account with exactly 10 sessions in a day, which must not fire, and one
+with 11, which must. Both mutations now fail the build.</p>
+<p>Switching the operator to <code>gte</code> is caught, but only because the harness crashes
+on a key it does not expect, not with the clean "unsupported" error it gives
+elsewhere. That one is still open.</p>
 <p>The off-hours rule here covers 00:00 to 03:59. The original detector used a
 wider window. The narrower one is a judgement call about noise, and it is the
 kind of decision that should be revisited against real logs, not defended in
