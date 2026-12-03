@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sai Vivek Rangaraju — Cybersecurity Professional</title>
+  <meta name="description" content="Sai Vivek Rangaraju — MS Cybersecurity, Wright State 2026. Penetration testing, API security, and ML security research. Thesis: ML-assisted PUF attack and defence (96.1% to 61.3%). Open to SOC / AppSec roles on F-1 OPT.">
+  <meta property="og:title" content="Sai Vivek Rangaraju — Cybersecurity Professional">
+  <meta property="og:description" content="MS Cybersecurity, Wright State 2026. Penetration testing, API security, ML security research. Thesis: 96.1% to 61.3% after noise-injection defence.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -16,7 +21,7 @@
   --border:    #1a2e45;
   --border-hi: #1e4d7a;
   --text:      #e2eaf4;
-  --muted:     #5a7a9a;
+  --muted:     #8fb3cc;
   --accent:    #00d4ff;
   --accent2:   #0090cc;
   --accent-dim:#003d5c;
@@ -563,14 +568,19 @@ footer {
   opacity: 1;
   transform: translateY(0);
 }
+.nav-toggle{display:none;background:none;border:1px solid var(--border-hi);color:var(--text);font-size:1.2rem;padding:.3rem .6rem;border-radius:6px;cursor:pointer}
+@media (max-width: 768px){.nav-toggle{display:block}.nav-links.open{display:flex;position:absolute;top:100%;right:1rem;flex-direction:column;background:#0a1622;border:1px solid var(--border-hi);padding:1rem;border-radius:8px;gap:.75rem}}
 </style>
+<noscript><style>.fade-up{opacity:1 !important;transform:none !important}</style></noscript>
 </head>
 <body>
 
 <!-- NAV -->
 <nav>
   <div class="nav-logo">&gt; rangarajusaivivek<span class="cursor"></span></div>
+  <button class="nav-toggle" aria-label="Menu" aria-expanded="false" onclick="document.querySelector('.nav-links').classList.toggle('open');this.setAttribute('aria-expanded', document.querySelector('.nav-links').classList.contains('open'));">☰</button>
   <ul class="nav-links">
+    <li><a href="#about">About</a></li>
     <li><a href="#publications">Research</a></li>
     <li><a href="#projects">Projects</a></li>
     <li><a href="#experience">Experience</a></li>
@@ -584,12 +594,12 @@ footer {
 <section id="hero">
   <div class="hero-eyebrow">Cybersecurity Professional &amp; Researcher</div>
   <h1 class="hero-name">Sai Vivek<br><span>Rangaraju</span></h1>
-  <p class="hero-title">MS Cybersecurity · Wright State University (2026) · Security Researcher · Penetration Tester · Available on F-1 OPT</p>
+  <p class="hero-title">Cybersecurity Analyst · MS Cybersecurity, Wright State University (2026) · Splunk Detection, AppSec &amp; ML Security Research · Available on F-1 OPT</p>
 
   <div class="opt-bar">
     <div class="opt-dot"></div>
     <span style="color:var(--green);font-weight:600">Available</span>
-    <span style="color:var(--muted)">F-1 OPT · No sponsorship required · Fairborn, OH (Remote OK)</span>
+    <span style="color:var(--muted)">F-1 OPT · STEM OPT eligible July 2027 · Fairborn, OH (Remote OK)</span>
   </div>
 
   <div class="hero-badges">
@@ -597,18 +607,21 @@ footer {
     <span class="badge">Azure Fundamentals</span>
     <span class="badge">Google Cybersecurity</span>
     <span class="badge">CNSP</span>
-    <span class="badge">ACP</span>
+    <span class="badge">C-APIPen</span>
     <span class="badge">OPSWAT CIP</span>
-    <span class="badge green">MS Thesis Published</span>
+    <span class="badge green">1× Published (OhioLINK ETD 2026)</span>
     <span class="badge orange">OhioLINK ETD 2026</span>
   </div>
 
   <div class="hero-cta">
-    <a href="https://www.linkedin.com/in/rangarajusaivivek" target="_blank" class="btn-primary">
-      <span>🔗</span> LinkedIn Profile
+    <a href="resume.pdf" class="btn-primary">
+      <span>📄</span> Download Resume — PDF
     </a>
     <a href="https://github.com/rangarajusaivivek" target="_blank" class="btn-secondary">
       <span>⚡</span> GitHub Projects
+    </a>
+    <a href="https://www.linkedin.com/in/rangarajusaivivek" target="_blank" class="btn-secondary">
+      <span>🔗</span> LinkedIn Profile
     </a>
     <a href="https://etd.ohiolink.edu/acprod/odb_etd/etd/r/1501/10?clear=10&p10_accession_num=wright1780358128143017" target="_blank" class="btn-secondary">
       <span>📄</span> MS Thesis
@@ -629,6 +642,7 @@ footer {
       <div>&nbsp;&nbsp;<span class="t-key">"university"</span>: <span class="t-val">"Wright State · 2026"</span>,</div>
       <div>&nbsp;&nbsp;<span class="t-key">"status"</span>: <span class="t-pub">"F-1 OPT · Available"</span>,</div>
       <div>&nbsp;&nbsp;<span class="t-key">"publications"</span>: <span class="t-val">1</span>,</div>
+      <div>&nbsp;&nbsp;<span class="t-key">"security_plus"</span>: <span class="t-val">"In progress — exam late Nov 2026"</span>,</div>
       <div>&nbsp;&nbsp;<span class="t-key">"specialties"</span>: [</div>
       <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-val">"Penetration Testing"</span>,</div>
       <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-val">"ML Security Research"</span>,</div>
@@ -641,12 +655,25 @@ footer {
 </section>
 </div>
 
-<hr class="divider">
 
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label fade-up">About</div>
+  <h2 class="section-title fade-up">What I do</h2>
+  <p class="fade-up" style="color:var(--muted);max-width:720px;line-height:1.7;font-size:.95rem">
+    MS Cybersecurity graduate from Wright State University (May 2026). At Ryna I monitored 30–40 alerts a day, built 3 new Splunk detection rules and tuned 5 more, and drove 6 vulnerabilities (3 critical, 1 high) to remediation. My thesis built and broke ML models against 64-stage Arbiter PUFs — MLP reached 96.1% attack accuracy, and a noise-injection defence cut it to 61.3%. I'm looking for a SOC, AppSec, or detection role where I can keep doing that on real systems.
+  </p>
+  <p class="fade-up" style="color:var(--muted);max-width:720px;line-height:1.7;font-size:.9rem;margin-top:.75rem">
+    <strong style="color:var(--text)">How I present a project:</strong> Goal → Tools → What I did (3–5 steps) → What I found, with a number → What I learned → Skills it proves. Every project below follows that pattern.
+  </p>
+</section>
+
+<hr class="divider">
 <!-- PUBLICATIONS -->
 <section id="publications">
-  <div class="section-label fade-up">Research</div>
+  <div class="section-label fade-up">Research & Publications</div>
   <h2 class="section-title fade-up">Research</h2>
+  <p class="fade-up" style="color:var(--muted);max-width:720px;line-height:1.6;font-size:.9rem;margin-bottom:1.5rem">Thesis research, Wright State University, 2023–2026 — Hardware Security and Adversarial Machine Learning. Thesis work, not a paid role.</p>
   <div class="pub-grid">
 
     <div class="pub-card fade-up">
@@ -669,23 +696,6 @@ footer {
       </div>
     </div>
 
-    <div class="pub-card fade-up">
-      <div class="pub-icon">📡</div>
-      <div>
-        <div class="pub-type">BTech Capstone · VIT-AP · 2022</div>
-        <div class="pub-title">FUVOT: Flagging Users Based on VPN Usage Time</div>
-        <div class="pub-meta">Vellore Institute of Technology (VIT-AP) · Supervisor: Dr. Kumar Debasis · Three-person team · 2022</div>
-        <p style="font-size:.85rem;color:var(--muted);line-height:1.6;margin-bottom:.75rem">
-          Proposed VIE-Rating, a device reputation scheme for VPN usage: a two-tier algorithm that collects VPN connection time at the router and computes a rolling rating at the ISP, bound to the device hardware ID. Lets site administrators grant full, limited or no access based on a device&rsquo;s VPN-masking history.
-        </p>
-        <div class="pub-tags">
-          <span class="tag">VPN Security</span>
-          <span class="tag">Anomaly Detection</span>
-          <span class="tag">SIEM</span>
-          <span class="tag">Network Security</span>
-        </div>
-      </div>
-    </div>
 
   </div>
 </section>
@@ -698,6 +708,48 @@ footer {
   <h2 class="section-title fade-up">Security Research & Tools</h2>
   <div class="projects-grid">
 
+    <div class="project-card fade-up" style="border-color:var(--accent)">
+      <div class="project-header">
+        <div class="project-icon">🤖</div>
+        <div class="project-links">
+          <a href="https://github.com/rangarajusaivivek/Guardian-Drive-AI-Security-System" target="_blank" class="proj-link">GitHub →</a>
+        </div>
+      </div>
+      <div class="project-name">Guardian Drive — AI Security System (Raspberry Pi)</div>
+      <div class="project-desc">Mobile security robot, v4.0 (Dec 2026): real-time AI detection (SSD-MobileNet), person tracking and threat scoring, plus care mode — a learned fall model trained on real falls (GMDCSA-24) that catches 78.5% at 85.2% specificity on people it never saw. Signed tamper-evident evidence, TOTP 2FA, and an attack lab where the original 2017 design falls to 6/7 attacks and Guardian Drive blocks 7/7. v4 adds autonomy (lidar mapping, A* navigation, self-docking), PUF hardware identity and federated learning. <strong>Result:</strong> 105 tests, CI green on Linux + Windows. Simulation + hardware-in-the-loop — no physical robot yet.</div>
+      <div class="project-tags">
+        <span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">Computer Vision</span><span class="tag">Detection Engineering</span><span class="tag">PUF / Hardware Security</span><span class="tag">Raspberry Pi</span><span class="tag">Docker</span>
+      </div>
+    </div>
+
+    <div class="project-card fade-up" style="border-color:var(--accent)">
+      <div class="project-header">
+        <div class="project-icon">🛡️</div>
+        <div class="project-links">
+          <span class="proj-link">New — design ready · Building in phases</span>
+        </div>
+      </div>
+      <div class="project-name">SOC Home Lab — End-to-End Detection Pipeline</div>
+      <div class="project-desc">One lab, one pipeline: generate telemetry from a network + endpoints + identity I control → author detections as code → measure them against traffic whose ground truth I control → triage them like a SOC. <strong>Phases:</strong> 0 Firewall (OPNsense + Suricata + Splunk) · 1 Endpoint (Windows + Sysmon) · 2 Active Directory · 3 Detection-as-code (14 rules) · 4 Automation + IR playbooks · 5 Honeypot. <strong>Status:</strong> Phase 0 building now, virtual, $0. Write-up with misses to follow.</div>
+      <div class="project-tags">
+        <span class="tag">Splunk</span><span class="tag">Sysmon</span><span class="tag">Active Directory</span><span class="tag">Suricata</span><span class="tag">Sigma</span><span class="tag">Detection Engineering</span>
+      </div>
+    </div>
+
+    <div class="project-card fade-up" style="border-color:var(--accent)">
+      <div class="project-header">
+        <div class="project-icon">🧱</div>
+        <div class="project-links">
+          <span class="proj-link">In progress — building now · Virtual · $0</span>
+        </div>
+      </div>
+      <div class="project-name">Firewall Lab — OPNsense + Suricata + Splunk (Detection Engineering)</div>
+      <div class="project-desc">Segmented virtual network: WAN → OPNsense, VLAN 10 Corporate, VLAN 20 DMZ (victim), VLAN 99 Management. Suricata IDS (EVE JSON) + firewall logs shipped to Splunk Free. <strong>Goal:</strong> port my 4 VPN Sigma rules to firewall / Suricata logs, run known traffic against my own victim VM, and measure precisely what the rules caught and missed — ground truth I control. <strong>Status:</strong> building this weekend, virtual first. No hardware bought. Write-up with misses to follow.</div>
+      <div class="project-tags">
+        <span class="tag">OPNsense</span><span class="tag">Suricata</span><span class="tag">Splunk</span><span class="tag">Sigma</span><span class="tag">Detection Engineering</span><span class="tag">VMware</span>
+      </div>
+    </div>
+
     <div class="project-card fade-up">
       <div class="project-header">
         <div class="project-icon">🔐</div>
@@ -706,7 +758,7 @@ footer {
         </div>
       </div>
       <div class="project-name">PUF Attack & Defense Framework</div>
-      <div class="project-desc">64-stage Arbiter PUF simulator with 4 ML attack models (LR, RF, GBM, MLP) and 3 defense mechanisms. Thesis research code with full suffix-parity feature transformation pipeline.</div>
+      <div class="project-desc">64-stage Arbiter PUF simulator with 4 ML attack models (LR, RF, GBM, MLP) and 3 defense mechanisms. Thesis research code with full suffix-parity feature transformation pipeline. <strong>Result:</strong> 10,000+ CRPs, MLP 96.1% attack accuracy → 61.3% after noise-injection defence.</div>
       <div class="project-tags">
         <span class="tag">Python</span><span class="tag">scikit-learn</span><span class="tag">Hardware Security</span><span class="tag">MS Thesis</span>
       </div>
@@ -716,14 +768,13 @@ footer {
       <div class="project-header">
         <div class="project-icon">📡</div>
         <div class="project-links">
-          <a href="writing/measuring-my-own-detector.html" class="proj-link">Write-up →</a>
           <a href="https://github.com/rangarajusaivivek/VPN-Anomaly-Detector" target="_blank" class="proj-link">GitHub →</a>
         </div>
       </div>
       <div class="project-name">VPN Anomaly Detector</div>
-      <div class="project-desc">Hybrid detection system using Isolation Forest and per-user z-score baselining. Exports SIEM-ready alerts in JSON and CEF (Splunk/ArcSight); Sigma versions of its rules, mapped to MITRE ATT&amp;CK, are CI-tested in a companion <a href="https://github.com/rangarajusaivivek/detection-as-code" target="_blank">detection-as-code repo</a> (<a href="writing/detection-as-code.html">write-up</a>).</div>
+      <div class="project-desc">Lab project — numbers from lab / generated attack classes, not production. Hybrid detection system using Isolation Forest and per-user z-score baselining, flagging VPN behaviour that departs from each account's own norm. <strong>Result:</strong> 99.33% precision at a 0.03% false-positive rate — per-user baselining took precision from 66.96% to 99.33% and cut false positives from 74 to 1. 4 Sigma rules mapped to MITRE ATT&CK, with Splunk SPL implementations.</div>
       <div class="project-tags">
-        <span class="tag">Python</span><span class="tag">Isolation Forest</span><span class="tag">SIEM</span><span class="tag">Sigma</span>
+        <span class="tag">Python</span><span class="tag">Isolation Forest</span><span class="tag">SIEM</span><span class="tag">Anomaly Detection</span>
       </div>
     </div>
 
@@ -749,9 +800,23 @@ footer {
         </div>
       </div>
       <div class="project-name">OWASP API Top 10 Lab</div>
-      <div class="project-desc">Intentionally vulnerable Flask REST API covering all 10 OWASP API Security categories — BOLA, broken auth, SSRF, BFLA, mass assignment. Built for ACP and C-APIPen prep.</div>
+      <div class="project-desc">Intentionally vulnerable Flask REST API covering all 10 OWASP API Security categories — BOLA, broken auth, SSRF, BFLA, mass assignment. <strong>Result:</strong> 10/10 categories, each with attack + fix.</div>
       <div class="project-tags">
-        <span class="tag">Flask</span><span class="tag">JWT</span><span class="tag">API Security</span><span class="tag">ACP</span><span class="tag">C-APIPen</span>
+        <span class="tag">Flask</span><span class="tag">JWT</span><span class="tag">API Security</span><span class="tag">ACP</span>
+      </div>
+    </div>
+
+    <div class="project-card fade-up">
+      <div class="project-header">
+        <div class="project-icon">👁️</div>
+        <div class="project-links">
+          <span class="proj-link">In development — public release coming soon</span>
+        </div>
+      </div>
+      <div class="project-name">SAVI — Security Monitoring Daemon for Virtualised Labs</div>
+      <div class="project-desc">TypeScript monitoring service polling VMware Workstation / vSphere every 15 seconds, evaluating a rule engine over host telemetry. <strong>Result:</strong> 6 detection rules with tiered severity — incl. an auth rule escalating at 5 failed SSH / sudo / new-user events — alert deduplication with per-rule, per-host cooldown, REST API + LLM copilot with offline fallback.</div>
+      <div class="project-tags">
+        <span class="tag">TypeScript</span><span class="tag">Detection Engineering</span><span class="tag">VMware vSphere</span><span class="tag">Splunk</span><span class="tag">Aug 2026 – Present</span>
       </div>
     </div>
 
@@ -763,7 +828,7 @@ footer {
         </div>
       </div>
       <div class="project-name">CTF Writeups & Security Tools</div>
-      <div class="project-desc">TryHackMe and HackTheBox writeups with full exploitation steps, multi-threaded port scanner, subdomain enumerator, and hash cracker tools.</div>
+      <div class="project-desc">TryHackMe and HackTheBox writeups with full exploitation steps, multi-threaded port scanner, subdomain enumerator, and hash cracker tools. <strong>So far:</strong> 4 writeups (Aug 2026) — 3 TryHackMe, 1 HackTheBox (Lame).</div>
       <div class="project-tags">
         <span class="tag">TryHackMe</span><span class="tag">HackTheBox</span><span class="tag">Python</span><span class="tag">Nmap</span>
       </div>
@@ -782,30 +847,42 @@ footer {
 
     <div class="timeline-item fade-up">
       <div class="timeline-dot"></div>
-      <div class="tl-date">Jan 2023 – Jul 2023</div>
-      <div class="tl-role">Cyber Security Intern</div>
-      <div class="tl-company">Ryna Group · Hyderabad, India</div>
+      <div class="tl-date">Jul 2022 – Jul 2023</div>
+      <div class="tl-role">Cybersecurity Analyst</div>
+      <div class="tl-company">Ryna Group · Hyderabad, India · Facility-management technology</div>
       <ul class="tl-bullets">
-        <li>Conducted penetration testing on 5+ web applications (ASP.NET, C#, JavaScript), reducing organizational risk exposure by 20%</li>
-        <li>Deployed SIEM-based access controls across enterprise systems protecting 100+ real estate portfolio records</li>
-        <li>Executed vulnerability assessments and compliance audits aligned with NIST and ISO 27001</li>
-        <li>Collaborated with IT teams to strengthen incident response strategies and detection speed</li>
+        <li>Developed 3 new Splunk detection rules and tuned 5 existing rules to improve threat detection coverage and reduce false positives</li>
+        <li>Monitored 30–40 security alerts per day, establishing scope and root cause and mapping findings to MITRE ATT&amp;CK for escalation — across 1,000+ users, ~400 endpoints and 5 servers</li>
+        <li>Conducted vulnerability assessments and penetration testing across 5+ ASP.NET and C# web applications, identifying 6 vulnerabilities including 3 critical and 1 high severity — all driven to remediation</li>
+        <li>Supported security compliance reviews aligned with NIST and ISO 27001</li>
+        <li>Contributed to development, maintenance and workflow enhancement of Propezy, a property and asset-management platform, in HTML, ASP.NET and C#</li>
       </ul>
     </div>
 
     <div class="timeline-item fade-up">
       <div class="timeline-dot"></div>
-      <div class="tl-date">Jan 2022 – Jun 2022</div>
-      <div class="tl-role">Machine Learning Intern</div>
-      <div class="tl-company">India Shine Business Support Services · Remote</div>
+      <div class="tl-date">Nov 2023 – May 2026</div>
+      <div class="tl-role">Student Assistant</div>
+      <div class="tl-company">Nutter Center — Wright State University · Fairborn, OH · Part-Time</div>
       <ul class="tl-bullets">
-        <li>Developed ML models to predict stock market fluctuations — 85% directional accuracy over 6 months</li>
-        <li>Built data pipelines processing 1,000+ daily data points using Python (pandas, scikit-learn, NumPy)</li>
-        <li>Improved forecast precision by 10% through iterative model tuning and feature engineering</li>
+        <li>Operated access control for a 10,000+ capacity arena across 100+ events, verifying credentials against issued access lists under time pressure</li>
+        <li>Escalated live incidents during NCAA athletics, concerts and corporate conferences through documented venue procedure, recording outcomes for the operations log</li>
+        <li>Attended operations and incident response team briefings, observing multi-team coordination, shift handoff and post-incident documentation</li>
       </ul>
     </div>
 
   </div>
+</section>
+
+<hr class="divider">
+
+<!-- LEADERSHIP -->
+<section id="leadership">
+  <div class="section-label fade-up">Leadership &amp; Community</div>
+  <h2 class="section-title fade-up">IoT-Revolution Club</h2>
+  <p class="fade-up" style="color:var(--muted);max-width:720px;line-height:1.7;font-size:.95rem">
+    Co-founded the IoT-Revolution Club at VIT-AP with friends, and served as Event Manager, 2020–2021 — organised 10+ technology events for 200+ attendees, coordinating speakers, logistics and programming across IoT-focused workshops.
+  </p>
 </section>
 
 <hr class="divider">
@@ -907,7 +984,7 @@ footer {
       </div>
       <div class="cert-card fade-up">
         <div class="cert-icon">🔌</div>
-        <div><div class="cert-name">API Security Practitioner</div><div class="cert-issuer">APIsec University · ACP</div></div>
+        <div><div class="cert-name">Certified API Pentester</div><div class="cert-issuer">The SecOps Group · C-APIPen</div></div>
       </div>
       <div class="cert-card fade-up">
         <div class="cert-icon">🏭</div>
@@ -924,11 +1001,14 @@ footer {
   <div class="section-label fade-up" style="justify-content:center">Get In Touch</div>
   <h2 class="section-title fade-up">Let's Connect</h2>
   <p class="fade-up" style="color:var(--muted);max-width:500px;margin:0 auto 2rem;font-size:.95rem">
-    Open to full-time roles in penetration testing, application security, SOC analysis, and security research. Available immediately on F-1 OPT — no sponsorship required.
+    Open to full-time roles in penetration testing, application security, SOC analysis, and security research. On F-1 OPT now, STEM OPT eligible July 2027 — open to employers who can sponsor H-1B after OPT/STEM OPT. Based in Fairborn, OH — open to relocate anywhere in the US, remote OK.
   </p>
   <div class="contact-links fade-up">
     <a href="mailto:rangarajusaivivek@gmail.com" class="contact-btn">
       <span class="contact-icon">✉️</span> rangarajusaivivek@gmail.com
+    </a>
+    <a href="tel:+19372425167" class="contact-btn">
+      <span class="contact-icon">📞</span> 937-242-5167
     </a>
     <a href="https://www.linkedin.com/in/rangarajusaivivek" target="_blank" class="contact-btn">
       <span class="contact-icon">💼</span> LinkedIn
@@ -943,11 +1023,12 @@ footer {
 </section>
 
 <footer>
-  <span style="color:var(--accent)">rangarajusaivivek</span> · Fairborn, Ohio, US · F-1 OPT Available · Built with ❤️ and a lot of security research
+  <span style="color:var(--accent)">rangarajusaivivek</span> · Fairborn, Ohio, US · F-1 OPT · STEM OPT eligible July 2027 · Last updated: Dec 2026
 </footer>
 
 <script>
 // Scroll animations
+if (!('IntersectionObserver' in window)) { document.querySelectorAll('.fade-up').forEach(el => el.classList.add('visible')); }
 const observer = new IntersectionObserver(entries => {
   entries.forEach(e => {
     if (e.isIntersecting) {

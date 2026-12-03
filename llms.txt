@@ -1,0 +1,45 @@
+# Sai Vivek Rangaraju — Cybersecurity Professional
+# https://rangarajusaivivek.github.io/
+
+## Summary
+Sai Vivek Rangaraju is a Cybersecurity Analyst with an MS in Cybersecurity from Wright State University (May 2026, GPA 3.2), based in Fairborn, OH, open to relocate anywhere in the US, remote OK.
+On F-1 OPT now, STEM OPT eligible July 2027. Open to employers who can sponsor H-1B after OPT/STEM OPT.
+Target roles: SOC analysis, detection and response, threat hunting, incident response, penetration testing, application security.
+
+## Experience
+- Cybersecurity Analyst, Ryna Group, Hyderabad, July 2022–July 2023 (confirmed by Sai Nov 27: Analyst title and dates confirmable with Ryna HR; Splunk work was Ryna production): built 3 new Splunk detection rules and tuned 5 more; monitored 30–40 alerts/day across 1,000+ users, ~400 endpoints, 5 servers; mapped findings to MITRE ATT&CK; pen-tested 5+ ASP.NET/C# apps, found 6 vulnerabilities (3 critical, 1 high), all remediated; NIST / ISO 27001 compliance reviews; contributed to Propezy, a property and asset-management platform, in HTML, ASP.NET and C#.
+- Student Assistant, Nutter Center, Wright State, Nov 2023–May 2026: access control for 10,000+ capacity arena, 100+ events; incident escalation via documented procedure.
+- Thesis research, Wright State, 2023–2026: hardware security and adversarial ML. Thesis work, not a paid role.
+
+## Education
+- MS Cybersecurity, Wright State University, May 2026, GPA 3.2. Thesis: ML-Assisted PUF Attack and Defense Framework Using CRP-Based Modeling, OhioLINK ETD 2026, advisor Dr. Fathi Amsaad. 64-stage Arbiter PUF, MLP 96.1% attack accuracy, noise-injection defence reduces it to 61.3%.
+- BTech Computer Science (Networking and Security), VIT-AP, July 2023, GPA 3.5. Capstone FUVOT: VIE-Rating VPN device-reputation scheme, supervised by Dr. Kumar Debasis.
+
+## Publications
+- Rangaraju, S. V. Machine Learning-Assisted PUF Attack and Defense Framework Using CRP-Based Modeling. Master's thesis, Wright State University, 2026. OhioLINK ETD.
+
+## Certifications
+- CEH (EC-Council), CNSP, C-APIPen, OPSWAT CIP, Azure Fundamentals AZ-900, Google Cybersecurity Professional Certificate
+- Security+ in progress — exam late Nov 2026
+
+## Projects
+- SAVI — Security Monitoring Daemon for Virtualised Lab Environments, Aug 2026–Present, in development, not public yet, public release coming soon: TypeScript, polls VMware Workstation/vSphere every 15s, 6 detection rules, auth rule escalates at 5 failed SSH/sudo/new-user events, alert deduplication, REST API + LLM copilot.
+- VPN Anomaly Detection, 2026, lab project (numbers from lab / generated attack classes): Isolation Forest + per-user z-score, 99.33% precision at 0.03% false-positive rate, 74 false positives cut to 1, 4 Sigma rules with Splunk SPL, MITRE ATT&CK.
+- Guardian Drive — AI Security System (Raspberry Pi), v4.0, Dec 2026, public repo https://github.com/rangarajusaivivek/Guardian-Drive-AI-Security-System: mobile security robot, SSD-MobileNet detection, tracking, threat scoring, care mode with a learned fall model trained on real falls (GMDCSA-24), 78.5% sensitivity at 85.2% specificity on unseen people, signed tamper-evident evidence, TOTP 2FA, attack lab (original 2017 design falls to 6/7 attacks, Guardian Drive blocks 7/7), autonomy (lidar mapping, A* navigation, self-docking), PUF hardware identity, federated learning. 105 tests, CI green on Linux + Windows. Simulation + hardware-in-the-loop — no physical robot yet. All four versions built in one day (Dec 3, 2026).
+
+## Leadership
+- Co-founded IoT-Revolution Club at VIT-AP with friends; Event Manager, 2020–2021: organised 10+ technology events for 200+ attendees.
+- PUF Attack & Defense Framework — https://github.com/rangarajusaivivek/PUF-Attack-Defense-Framework
+- Web App PenTest Toolkit — https://github.com/rangarajusaivivek/Web-App-PenTest-Toolkit
+- OWASP API Top 10 Lab — https://github.com/rangarajusaivivek/OWASP-API-Top10-Lab
+- CTF Writeups & Security Tools — https://github.com/rangarajusaivivek/CTF-Writeups (4 writeups, Aug 2026)
+
+## In progress
+- Firewall Lab — OPNsense + Suricata + Splunk, virtual, $0, building Nov 2026: segmented network (VLAN 10 Corporate, VLAN 20 DMZ, VLAN 99 Management), Suricata IDS, firewall logs to Splunk Free. Goal: port 4 VPN Sigma rules to firewall/Suricata logs and measure caught/missed against controlled ground truth. Not public yet, write-up to follow.
+
+## Links
+- GitHub: https://github.com/rangarajusaivivek
+- LinkedIn: https://www.linkedin.com/in/rangarajusaivivek
+- Thesis: https://etd.ohiolink.edu/acprod/odb_etd/etd/r/1501/10?clear=10&p10_accession_num=wright1780358128143017
+- Email: rangarajusaivivek@gmail.com
+- Phone: 937-242-5167
